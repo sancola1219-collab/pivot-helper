@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { toNumber, monthKey, keyLabel, computePivot } from '../js/core/pivot.js';
+import { toNumber, monthKey, keyLabel, computePivot, toAOA, getCell } from '../js/core/pivot.js';
 
 // 欄位：0=地區, 1=產品, 2=金額, 3=日期
 const ROWS = [
@@ -67,4 +67,32 @@ test('數字鍵依數值排序', () => {
   const rows = [[10, 1], [2, 1], [10, 1]];
   const r = computePivot(rows, { row: { index: 0 }, col: null, value: null, agg: 'count' });
   assert.deepEqual(r.rowKeys, ['2', '10']);
+});
+
+test('交叉表：地區×產品加總', () => {
+  const r = computePivot(ROWS, { row: { index: 0 }, col: { index: 1 }, value: { index: 2 }, agg: 'sum' });
+  assert.equal(getCell(r, '南區', '鍵盤'), 500);
+  assert.equal(getCell(r, '北區', '滑鼠'), 50);
+  assert.equal(getCell(r, '南區', '滑鼠'), null); // 只有 null 值的格子
+  assert.equal(r.colTotals['鍵盤'], 600);
+  assert.equal(r.grandTotal, 650);
+});
+
+test('toAOA：單維輸出＝標題列＋資料列＋總計列', () => {
+  const r = computePivot(ROWS, { row: { index: 0 }, col: null, value: { index: 2 }, agg: 'sum' });
+  const aoa = toAOA(r, { rowName: '地區', valueName: '金額 加總' });
+  assert.deepEqual(aoa[0], ['地區', '金額 加總']);
+  assert.equal(aoa.length, 4); // 標題＋2 資料列＋總計
+  assert.deepEqual(aoa[aoa.length - 1], ['總計', 650]);
+});
+
+test('toAOA：交叉表輸出含欄總計與列總計', () => {
+  const r = computePivot(ROWS, { row: { index: 0 }, col: { index: 1 }, value: { index: 2 }, agg: 'sum' });
+  const aoa = toAOA(r, { rowName: '地區', valueName: '金額 加總' });
+  assert.deepEqual(aoa[0], ['地區', ...r.colKeys, '總計']);
+  const northRow = aoa.find(row => row[0] === '北區');
+  assert.equal(northRow[northRow.length - 1], 150);
+  const last = aoa[aoa.length - 1];
+  assert.equal(last[0], '總計');
+  assert.equal(last[last.length - 1], 650);
 });

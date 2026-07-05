@@ -78,3 +78,20 @@ export function computePivot(rows, cfg) {
 export function getCell(result, rk, ck) {
   return result.cells[rk + SEP + ck] ?? null;
 }
+
+// 彙總結果 → array-of-arrays（給表格渲染與 xlsx 匯出）
+export function toAOA(result, { rowName, valueName }) {
+  const single = result.colKeys.length === 1 && result.colKeys[0] === '值';
+  if (single) {
+    return [
+      [rowName, valueName],
+      ...result.rowKeys.map(rk => [rk, result.rowTotals[rk]]),
+      ['總計', result.grandTotal],
+    ];
+  }
+  return [
+    [rowName, ...result.colKeys, '總計'],
+    ...result.rowKeys.map(rk => [rk, ...result.colKeys.map(ck => getCell(result, rk, ck)), result.rowTotals[rk]]),
+    ['總計', ...result.colKeys.map(ck => result.colTotals[ck]), result.grandTotal],
+  ];
+}
