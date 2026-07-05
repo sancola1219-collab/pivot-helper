@@ -1,5 +1,46 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
-<head><meta charset="UTF-8"><title>樞紐助手</title></head>
-<body><h1>樞紐助手（建置中）</h1></body>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>樞紐助手</title>
+<link rel="stylesheet" href="css/style.css?v=1">
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+<header>
+  <h1>樞紐助手</h1>
+  <p class="tagline">不會設定樞紐分析表？把 Excel 丟進來，挑一張像你要的結果就好。</p>
+</header>
+<main>
+  <section id="step-upload">
+    <div id="dropzone" tabindex="0">把 Excel（.xlsx）或 CSV 檔拖到這裡<br><span class="sub">或點一下選擇檔案</span></div>
+    <input type="file" id="file-input" accept=".xlsx,.xls,.csv" hidden>
+    <button id="btn-sample" type="button" class="ghost">沒有檔案？用範例資料試試</button>
+  </section>
+  <section id="step-pick" hidden>
+    <h2>挑一個像你要的結果</h2>
+    <p class="hint">以下是根據你的資料自動做出的常見彙總，點選最接近你想要的那張。</p>
+    <div id="cards"></div>
+    <button id="btn-restart2" type="button" class="ghost">← 重新選檔</button>
+  </section>
+  <section id="step-result" hidden>
+    <h2>結果</h2>
+    <div id="controls">
+      <label>列（分組依據）<select id="sel-row"></select></label>
+      <label>欄（可選）<select id="sel-col"></select></label>
+      <label>統計欄位<select id="sel-val"></select></label>
+      <label>彙總方式<select id="sel-agg"></select></label>
+    </div>
+    <div id="result-table"></div>
+    <div class="actions">
+      <button id="btn-download" type="button" class="primary">下載 Excel</button>
+      <button id="btn-back" type="button" class="ghost">← 回範例</button>
+      <button id="btn-restart" type="button" class="ghost">重新開始</button>
+    </div>
+  </section>
+</main>
+<footer><span id="buildtag">v1.0.0</span></footer>
+<script type="module" src="js/main.js?v=1"></script>
+</body>
 </html>
