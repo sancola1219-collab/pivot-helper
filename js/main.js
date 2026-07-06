@@ -1,15 +1,16 @@
 import { inferColumns } from './core/infer.js';
 import { computePivot, toAOA } from './core/pivot.js';
 import { generateCandidates } from './core/suggest.js';
+import { buildGoalOptions, buildMetricOptions, resolveCfg } from './core/wizard.js';
 import { fileToSheet, csvTextToSheet, exportAOA } from './io/xlsx.js';
 
 const $ = id => document.getElementById(id);
 const AGG_LABEL = { sum: '加總', avg: '平均', count: '計數', min: '最小', max: '最大' };
 
-const state = { headers: [], rows: [], columns: [], candidates: [], cfg: null, lastAOA: null };
+const state = { headers: [], rows: [], columns: [], candidates: [], cfg: null, lastAOA: null, goal: null };
 
 function show(step) {
-  for (const s of ['step-upload', 'step-pick', 'step-result']) $(s).hidden = s !== step;
+  for (const s of ['step-upload', 'step-ask', 'step-pick', 'step-result']) $(s).hidden = s !== step;
 }
 
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
@@ -45,7 +46,52 @@ function handleRows(headers, rows) {
     return;
   }
   renderCards();
-  show('step-pick');
+  const goals = buildGoalOptions(state.columns, rows.length);
+  if (goals.length > 0) {
+    renderGoalStep(goals);
+    show('step-ask');
+  } else {
+    show('step-pick');
+  }
+}
+
+// —— 智慧精靈：主動提問 ——
+function renderAskButtons(options, onPick) {
+  const box = $('ask-options');
+  box.innerHTML = '';
+  for (const opt of options) {
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'ask-btn';
+    el.textContent = opt.label;
+    el.addEventListener('click', () => onPick(opt));
+    box.appendChild(el);
+  }
+}
+
+function renderGoalStep(goals) {
+  state.goal = null;
+  $('ask-title').textContent = '你想了解什麼？';
+  renderAskButtons(goals, goal => {
+    state.goal = goal;
+    const metrics = buildMetricOptions(state.columns);
+    if (metrics.length === 1) {
+      finishWizard(metrics[0]); // 沒有數字欄可統計，只剩筆數，不用再問
+    } else {
+      renderMetricStep(metrics);
+    }
+  });
+}
+
+function renderMetricStep(metrics) {
+  $('ask-title').textContent = '你想統計哪個數字？';
+  renderAskButtons(metrics, finishWizard);
+}
+
+function finishWizard(metric) {
+  state.cfg = resolveCfg(state.columns, state.goal, metric);
+  renderResult();
+  show('step-result');
 }
 
 async function handleFile(file) {
@@ -147,6 +193,7 @@ function attach() {
     if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
   });
   $('btn-sample').addEventListener('click', loadSample);
+  $('btn-skip-ask').addEventListener('click', () => show('step-pick'));
   for (const id of ['sel-row', 'sel-col', 'sel-val', 'sel-agg']) {
     $(id).addEventListener('change', () => { readControls(); renderResult(); });
   }

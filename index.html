@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>樞紐助手</title>
-<link rel="stylesheet" href="css/style.css?v=1">
+<link rel="stylesheet" href="css/style.css?v=2">
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 </head>
 <body>
@@ -17,6 +17,12 @@
     <div id="dropzone" tabindex="0">把 Excel（.xlsx）或 CSV 檔拖到這裡<br><span class="sub">或點一下選擇檔案</span></div>
     <input type="file" id="file-input" accept=".xlsx,.xls,.csv" hidden>
     <button id="btn-sample" type="button" class="ghost">沒有檔案？用範例資料試試</button>
+  </section>
+  <section id="step-ask" hidden>
+    <h2 id="ask-title">你想了解什麼？</h2>
+    <p class="hint">我看過你的資料了，回答一兩個問題就直接帶你到結果。</p>
+    <div id="ask-options"></div>
+    <button id="btn-skip-ask" type="button" class="ghost">跳過，自己看全部範例 →</button>
   </section>
   <section id="step-pick" hidden>
     <h2>挑一個像你要的結果</h2>
@@ -40,7 +46,7 @@
     </div>
   </section>
 </main>
-<footer><span id="buildtag">v1.0.0</span></footer>
-<script type="module" src="js/main.js?v=1"></script>
+<footer><span id="buildtag">v1.1.0</span></footer>
+<script type="module" src="js/main.js?v=2"></script>
 </body>
 </html>
