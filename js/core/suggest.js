@@ -6,9 +6,13 @@ function ref(c, bucket) {
   return o;
 }
 
+// 分類欄：文字、相異值 2~50、且不像流水號（相異值 < 8 成列數）
+export function categoricalColumns(columns, rowCount) {
+  return columns.filter(c => c.type === 'text' && c.distinct >= 2 && c.distinct <= 50 && c.distinct <= rowCount * 0.8);
+}
+
 export function generateCandidates(columns, rowCount) {
-  // 分類欄：文字、相異值 2~50、且不像流水號（相異值 < 8 成列數）
-  const cats = columns.filter(c => c.type === 'text' && c.distinct >= 2 && c.distinct <= 50 && c.distinct <= rowCount * 0.8);
+  const cats = categoricalColumns(columns, rowCount);
   const nums = columns.filter(c => c.type === 'number');
   const dates = columns.filter(c => c.type === 'date');
   const out = [];
